@@ -1,0 +1,18 @@
+---
+- name: Restart main LLM service
+  ansible.builtin.systemd:
+    name: 1cat-vllm-main
+    state: restarted
+    daemon_reload: true
+
+- name: Restart utility LLM service
+  ansible.builtin.systemd:
+    name: 1cat-vllm-utility
+    state: restarted
+    daemon_reload: true
+
+- name: Restart image Gen service
+  ansible.builtin.systemd:
+    name: 1cat-vllm-image
+    state: restarted
+    daemon_reload: true

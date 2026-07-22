@@ -1,0 +1,50 @@
+---
+# 1Cat-vLLM Role Defaults
+
+# === Version & Environment ===
+1cat_vllm_version: "1.2.2"
+1cat_vllm_cuda_version: "12.8"
+1cat_vllm_python_version: "3.12"
+1cat_vllm_torch_version: "2.10"
+1cat_vllm_conda_env: "1cat-vllm-sm70"
+1cat_vllm_conda_prefix: "/opt/conda"
+
+# === Main LLM ===
+1cat_vllm_main_enabled: true
+1cat_vllm_main_model: "Qwen/Qwen3.6-27B"
+1cat_vllm_main_served_name: "qwen3.6-27b-awq"
+1cat_vllm_main_quantization: "awq"
+1cat_vllm_main_tensor_parallel: 2
+1cat_vllm_main_port: 8000
+1cat_vllm_main_max_model_len: 262144
+1cat_vllm_main_max_num_seqs: 4
+1cat_vllm_main_gpu_memory: 0.85
+
+# === Utility LLM ===
+1cat_vllm_utility_enabled: false
+1cat_vllm_utility_model: "Qwen/Qwen3.5-8B"
+1cat_vllm_utility_served_name: "qwen3.5-8b-awq"
+1cat_vllm_utility_quantization: "awq"
+1cat_vllm_utility_tensor_parallel: 1
+1cat_vllm_utility_port: 8001
+1cat_vllm_utility_max_model_len: 262144
+1cat_vllm_utility_max_num_seqs: 8
+1cat_vllm_utility_gpu_memory: 0.85
+1cat_vllm_utility_gpu_ids: "2"
+
+# === Image Generation ===
+1cat_vllm_image_enabled: false
+1cat_vllm_image_model: "black-forest-labs/FLUX.1-dev"
+1cat_vllm_image_served_name: "flux-1-dev"
+1cat_vllm_image_port: 8002
+1cat_vllm_image_gpu_memory: 0.85
+1cat_vllm_image_gpu_ids: "2"
+
+# === MTP4 ===
+1cat_vllm_mtp_enabled: false
+
+# === Model Cache ===
+1cat_vllm_model_cache: "/root/.cache/huggingface/hub"
+
+# === Service User ===
+1cat_vllm_service_user: "root"

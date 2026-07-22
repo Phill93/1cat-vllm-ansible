@@ -1,0 +1,56 @@
+---
+# Install system dependencies
+- name: Install system packages
+  ansible.builtin.apt:
+    name:
+      - curl
+      - git
+      - wget
+      - unzip
+      - jq
+      - python3-pip
+      - python3-venv
+    state: present
+    update_cache: true
+
+# Detect GPU architecture for CUDA driver
+- name: Get NVIDIA driver version
+  ansible.builtin.command: nvidia-smi --query-gpu=driver_version --format=csv,noheader
+  register: nvidia_driver_version
+  changed_when: false
+  failed_when: false
+
+- name: Assert NVIDIA driver is installed
+  ansible.builtin.assert:
+    that:
+      - nvidia_driver_version.stdout is defined
+      - nvidia_driver_version.stdout | length > 0
+    fail_msg: "No NVIDIA driver found. Install NVIDIA driver first."
+
+# Install Conda
+- name: Download Miniforge
+  ansible.builtin.get_url:
+    url: "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
+    dest: /tmp/miniforge.sh
+    mode: "0755"
+
+- name: Install Miniforge
+  ansible.builtin.command: /tmp/miniforge.sh -b -p "{{ 1cat_vllm_conda_prefix }}"
+  args:
+    creates: "{{ 1cat_vllm_conda_prefix }}/bin/conda"
+
+- name: Create Conda environment
+  ansible.builtin.command: >
+    {{ 1cat_vllm_conda_prefix }}/bin/conda create
+    -y -n {{ 1cat_vllm_conda_env }}
+    python={{ 1cat_vllm_python_version }}
+  args:
+    creates: "{{ 1cat_vllm_conda_prefix }}/envs/{{ 1cat_vllm_conda_env }}/bin/python"
+
+- name: Install PyTorch with CUDA 12.8
+  ansible.builtin.command: >
+    {{ 1cat_vllm_conda_prefix }}/envs/{{ 1cat_vllm_conda_env }}/bin/pip install
+    torch=={{ 1cat_vllm_torch_version }}
+    --index-url https://download.pytorch.org/whl/cu128
+  args:
+    creates: "{{ 1cat_vllm_conda_prefix }}/envs/{{ 1cat_vllm_conda_env }}/bin/torch"

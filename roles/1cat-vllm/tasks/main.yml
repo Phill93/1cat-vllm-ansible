@@ -1,0 +1,14 @@
+---
+# 1Cat-vLLM Main Tasks
+
+- name: Install dependencies (CUDA, Python, Conda)
+  ansible.builtin.include_tasks: install_deps.yml
+
+- name: Install 1Cat-vLLM
+  ansible.builtin.include_tasks: install_vllm.yml
+
+- name: Setup models
+  ansible.builtin.include_tasks: setup_models.yml
+
+- name: Configure services
+  ansible.builtin.include_tasks: configure.yml

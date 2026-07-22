@@ -1,0 +1,14 @@
+---
+# 1Cat-vLLM Role Vars
+
+# Internal paths
+1cat_vllm_conda_bin: "{{ 1cat_vllm_conda_prefix }}/bin/conda"
+1cat_vllm_python_bin: "{{ 1cat_vllm_conda_prefix }}/envs/{{ 1cat_vllm_conda_env }}/bin/python"
+1cat_vllm_log_dir: "/var/log/1cat-vllm"
+1cat_vllm_log_file: "{{ 1cat_vllm_log_dir }}/{{ 1cat_vllm_role_name }}.log"
+
+# Environment variables
+1cat_vllm_env_vars:
+  VLLM_ATTENTION_BACKEND: "FLASH_ATTN_V100"
+  VLLM_SM70_QUANT_BACKEND: "turbomind"
+  HF_HUB_CACHE: "{{ 1cat_vllm_model_cache }}"

@@ -1,0 +1,31 @@
+---
+# Install 1Cat-vLLM wheel from GitHub releases
+- name: Download 1Cat-vLLM wheel
+  ansible.builtin.get_url:
+    url: "https://github.com/1CatAI/1Cat-vLLM/releases/download/v{{ 1cat_vllm_version }}/1cat_vllm-{{ 1cat_vllm_version }}-cp312-cp312-linux_x86_64.whl"
+    dest: "/tmp/vllm-{{ 1cat_vllm_version }}.whl"
+    mode: "0644"
+    timeout: 120
+  register: vllm_wheel
+  retries: 3
+  delay: 10
+
+- name: Install 1Cat-vLLM wheel
+  ansible.builtin.command: >
+    {{ 1cat_vllm_conda_prefix }}/envs/{{ 1cat_vllm_conda_env }}/bin/pip install
+    --force-reinstall /tmp/vllm-{{ 1cat_vllm_version }}.whl
+  register: vllm_install
+  changed_when: "'Successfully' in vllm_install.stdout"
+
+- name: Verify vLLM installation
+  ansible.builtin.command: >
+    {{ 1cat_vllm_conda_prefix }}/envs/{{ 1cat_vllm_conda_env }}/bin/python
+    -c "import vllm; print(vllm.__version__)"
+  register: vllm_version_check
+  changed_when: false
+  failed_when: vllm_version_check.stdout | regex_replace('\n', '') != 1cat_vllm_version
+
+- name: Cleanup wheel
+  ansible.builtin.file:
+    path: "/tmp/vllm-{{ 1cat_vllm_version }}.whl"
+    state: absent

@@ -1,0 +1,60 @@
+---
+# Create log directory
+- name: Create log directory
+  ansible.builtin.file:
+    path: "{{ 1cat_vllm_log_dir }}"
+    state: directory
+    mode: "0755"
+
+# Main LLM service
+- name: Deploy main LLM service
+  ansible.builtin.template:
+    src: vllm-main.service.j2
+    dest: /etc/systemd/system/1cat-vllm-main.service
+    mode: "0644"
+  notify: Restart main LLM service
+  when: 1cat_vllm_main_enabled | bool
+
+# Utility LLM service
+- name: Deploy utility LLM service
+  ansible.builtin.template:
+    src: vllm-utility.service.j2
+    dest: /etc/systemd/system/1cat-vllm-utility.service
+    mode: "0644"
+  notify: Restart utility LLM service
+  when: 1cat_vllm_utility_enabled | bool
+
+# Image Gen service
+- name: Deploy image Gen service
+  ansible.builtin.template:
+    src: vllm-image.service.j2
+    dest: /etc/systemd/system/1cat-vllm-image.service
+    mode: "0644"
+  notify: Restart image Gen service
+  when: 1cat_vllm_image_enabled | bool
+
+# Reload systemd and enable services
+- name: Reload systemd daemon
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Enable and start main LLM service
+  ansible.builtin.systemd:
+    name: 1cat-vllm-main
+    enabled: true
+    state: started
+  when: 1cat_vllm_main_enabled | bool
+
+- name: Enable and start utility LLM service
+  ansible.builtin.systemd:
+    name: 1cat-vllm-utility
+    enabled: true
+    state: started
+  when: 1cat_vllm_utility_enabled | bool
+
+- name: Enable and start image Gen service
+  ansible.builtin.systemd:
+    name: 1cat-vllm-image
+    enabled: true
+    state: started
+  when: 1cat_vllm_image_enabled | bool
